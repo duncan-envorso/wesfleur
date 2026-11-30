@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { R, api } from "../tenants/ui";
 
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // local month, not UTC
 const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const mlabel = (p) => `${SHORT[Number(p.slice(5, 7)) - 1]} ${p.slice(2, 4)}`;
 const cell = (v) => (Math.abs(v) < 0.005 ? <span className="meta">—</span> : R(v));

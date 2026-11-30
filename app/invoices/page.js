@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { R, api, dateZA } from "../tenants/ui";
 import CityBill from "./city-bill";
 
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // local month, not UTC
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function Invoices() {
@@ -15,10 +15,13 @@ export default function Invoices() {
   const [err, setErr] = useState("");
   const [confirmAll, setConfirmAll] = useState(false);
 
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++seq.current; // ignore a slower reply for a month that is no longer selected
     try {
-      setData(await api(`/api/invoices?period=${period}`));
-    } catch (e) { setErr(e.message); }
+      const d = await api(`/api/invoices?period=${period}`);
+      if (mine === seq.current) setData(d);
+    } catch (e) { if (mine === seq.current) setErr(e.message); }
   }, [period]);
   useEffect(() => { load(); }, [load]);
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { INCOME_CATEGORIES, INCOME_CATEGORY } from "@/lib/income-categories";
 import { R, api, dateZA } from "../tenants/ui";
 
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // local month, not UTC
 const today = () => new Date().toISOString().slice(0, 10);
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const label = (p) => `${MON[Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`;
@@ -62,7 +62,12 @@ export default function Income() {
   const [err, setErr] = useState("");
   const pending = useRef({ id: null, at: 0 });
 
-  const load = useCallback(() => api(`/api/income?period=${period}`).then((d) => { setData(d); setErr(""); }).catch((e) => setErr(e.message)), [period]);
+  const seq = useRef(0);
+  const load = useCallback(() => {
+    const mine = ++seq.current; // ignore a slower reply for a month that is no longer selected
+    return api(`/api/income?period=${period}`).then((d) => { if (mine === seq.current) { setData(d); setErr(""); } })
+      .catch((e) => { if (mine === seq.current) setErr(e.message); });
+  }, [period]);
   useEffect(() => { load(); }, [load]);
 
   async function remove(id) {

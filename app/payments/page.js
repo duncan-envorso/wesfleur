@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { R, api, dateZA } from "../tenants/ui";
 
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // local month, not UTC
 const today = () => new Date().toISOString().slice(0, 10);
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const label = (p) => `${MON[Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`;
@@ -49,11 +49,14 @@ export default function Payments() {
   const [err, setErr] = useState("");
   const pending = useRef({ id: null, at: 0 });
 
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++seq.current; // ignore a slower reply for a month that is no longer selected
     try {
       const [c, p] = await Promise.all([api(`/api/collections?period=${period}`), api(`/api/payments?period=${period}`)]);
+      if (mine !== seq.current) return;
       setData(c); setList(p); setErr("");
-    } catch (e) { setErr(e.message); }
+    } catch (e) { if (mine === seq.current) setErr(e.message); }
   }, [period]);
   useEffect(() => { load(); }, [load]);
 

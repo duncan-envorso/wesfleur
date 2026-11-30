@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CATEGORIES, CATEGORY } from "@/lib/expense-categories";
 import { R, dateZA } from "../tenants/ui";
 
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // local month, not UTC
 const today = () => new Date().toISOString().slice(0, 10);
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const label = (p) => `${MON[Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`;
@@ -88,9 +88,12 @@ export default function Expenses() {
   const [err, setErr] = useState("");
   const pending = useRef({ id: null, at: 0 });
 
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++seq.current; // ignore a slower reply for a month that is no longer selected
     const r = await fetch(`/api/expenses?period=${period}${cat ? `&category=${cat}` : ""}`, { cache: "no-store" });
     const j = await r.json();
+    if (mine !== seq.current) return;
     if (!r.ok) setErr(j.error); else { setErr(""); setData(j); }
   }, [period, cat]);
   useEffect(() => { load(); }, [load]);

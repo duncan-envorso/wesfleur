@@ -11,7 +11,7 @@ const LEASE_KEYS = ["unit_id", "status", "start_date", "end_date", "escalation_p
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k] ?? ""]));
 
 function TenantDetails({ tenant, onSaved }) {
-  const [v, set] = useForm(pick(tenant, ["trading_name", "legal_name", "reg_no", "vat_no", "contact_name", "phone", "email", "postal_address", "surety_name", "notes"]));
+  const [v, set] = useForm(pick(tenant, ["trading_name", "legal_name", "reg_no", "id_no", "vat_no", "contact_name", "phone", "email", "postal_address", "surety_name", "notes"]));
   const [msg, setMsg] = useState("");
   async function save() {
     setMsg("");
@@ -25,6 +25,7 @@ function TenantDetails({ tenant, onSaved }) {
         <Field label="Trading name" name="trading_name" value={v.trading_name} onChange={set} />
         <Field label="Legal name (on the lease)" name="legal_name" value={v.legal_name} onChange={set} />
         <Field label="Company / CC reg. no." name="reg_no" value={v.reg_no} onChange={set} />
+        <Field label="ID no. (individuals)" name="id_no" value={v.id_no} onChange={set} />
         <Field label="VAT no." name="vat_no" value={v.vat_no} onChange={set} hint="Needed on tax invoices once registered" />
         <Field label="Contact person" name="contact_name" value={v.contact_name} onChange={set} />
         <Field label="Phone" name="phone" type="tel" value={v.phone} onChange={set} />

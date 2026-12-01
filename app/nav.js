@@ -54,11 +54,11 @@ export default function Nav() {
   const [me, setMe] = useState(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (path === "/login" || path.startsWith("/sign/")) return;
+    if (path === "/login" || path.startsWith("/sign/") || path.startsWith("/apply/")) return;
     fetch("/api/me", { cache: "no-store" }).then((r) => r.json()).then(setMe).catch(() => {});
   }, [path]);
   useEffect(() => { setOpen(false); }, [path]);
-  if (path === "/login" || path.startsWith("/sign/")) return null;
+  if (path === "/login" || path.startsWith("/sign/") || path.startsWith("/apply/")) return null;
 
   const admin = me?.role === "admin";
   const manager = me?.role === "manager";

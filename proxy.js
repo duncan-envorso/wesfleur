@@ -18,7 +18,8 @@ export async function proxy(req) {
   const { pathname, search } = req.nextUrl;
   if (PUBLIC.includes(pathname)) return NextResponse.next();
   // Tenants open their own signing link without an account; the link itself is the key.
-  if (pathname.startsWith("/sign/") || pathname.startsWith("/api/sign/")) {
+  // Prospective tenants open their details link the same way.
+  if (pathname.startsWith("/sign/") || pathname.startsWith("/api/sign/") || pathname.startsWith("/apply/") || pathname.startsWith("/api/apply/")) {
     const res = NextResponse.next();
     res.headers.set("cache-control", "no-store");
     res.headers.set("referrer-policy", "no-referrer");

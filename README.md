@@ -33,6 +33,13 @@ instead of landing on a tenant's invoice.
   dated log for notices, arrears, maintenance, insurance and deposit movements.
   It starts with the Westfleur tenant roll loaded; unknown facts are left blank and flagged.
 
+- **Tenant details links** (Tenants → Tenant details links) — make a private link for a new tenant and
+  send it by email, WhatsApp or copy-paste. They fill in, on their phone and without an account: who the
+  tenant is (company, CC, individual, partnership, trust), registration or ID number, VAT number, the
+  signatory, phone, email, address for legal notices, surety, and POPIA consent. The office is emailed
+  when details arrive (OFFICE_EMAIL, else MAIL_REPLY_TO or GMAIL_USER). Approve puts them on a new or
+  existing tenant, ready for Lease signing → New from template; links expire after 30 days.
+
 - **To-do** (admins) — a task list for the centre: quick-add or full form with due date, priority,
   tenant, shop/area, who's doing it and notes. Open tasks are grouped into overdue, today, next 7 days,
   later and no date (dates in Cape Town time); tick to mark done, with who and when kept.

@@ -28,7 +28,10 @@ export default function Tenants() {
     <>
       <div className="row" style={{ alignItems: "baseline" }}>
         <h1>Tenants</h1>
-        <Link className="btn" href="/tenants/new">Add tenant</Link>
+        <div className="row" style={{ gap: 8 }}>
+          <Link className="btn ghost" href="/tenants/details">Tenant details links</Link>
+          <Link className="btn" href="/tenants/new">Add tenant</Link>
+        </div>
       </div>
 
       <RentIncome tenants={data.tenants} vacant={vacant} tot={tot} />

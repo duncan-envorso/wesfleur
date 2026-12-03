@@ -7,7 +7,7 @@ import { Alerts, Field, LeaseFields, R, StatusPill, api, dateZA, useForm } from 
 const EVENT_KINDS = ["Note", "Payment", "Arrears", "Maintenance", "Notice", "Lease", "Deposit", "Insurance", "Termination"];
 const LEASE_KEYS = ["unit_id", "status", "start_date", "end_date", "escalation_pct", "escalation_month", "escalation_day",
   "deposit_required", "deposit_held", "deposit_date", "vat_basis", "renewal_option", "notice_by", "document_url", "notes",
-  "opex_amount", "opex_escalation_pct"];
+  "opex_amount", "opex_escalation_pct", "utility_split"];
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k] ?? ""]));
 
 function TenantDetails({ tenant, onSaved }) {

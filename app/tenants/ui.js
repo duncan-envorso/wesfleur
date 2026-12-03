@@ -87,6 +87,14 @@ export function LeaseFields({ v, set, units, includeRent }) {
       <Field label="Increase day" name="escalation_day" type="number" value={v.escalation_day} onChange={set} placeholder="1" />
       <Field label="Operating costs / month (R)" name="opex_amount" type="number" value={v.opex_amount} onChange={set} hint="Billed on every invoice" />
       <Field label="Operating costs escalation %" name="opex_escalation_pct" type="number" value={v.opex_escalation_pct} onChange={set} hint="Each lease anniversary" />
+      <Field label="Refuse and fixed water charges split over" name="utility_split" value={v.utility_split} onChange={set}
+        hint="What the lease says this tenant's share is a share of">
+        <select value={v.utility_split ?? ""} onChange={(e) => set("utility_split", e.target.value)}>
+          <option value="">Centre setting (Settings → Invoices)</option>
+          <option value="let">Area actually let</option>
+          <option value="total">Whole building area, let or not</option>
+        </select>
+      </Field>
       <Field label="Deposit required (R)" name="deposit_required" type="number" value={v.deposit_required} onChange={set} />
       <Field label="Deposit held (R)" name="deposit_held" type="number" value={v.deposit_held} onChange={set} />
       <Field label="Deposit received on" name="deposit_date" type="date" value={v.deposit_date} onChange={set} />

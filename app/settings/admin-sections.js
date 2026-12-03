@@ -42,7 +42,7 @@ export function BillingSettings() {
           </select>
         </label>
         <label>Whole building area (m²)<input type="number" value={v.building_area_m2 ?? ""} onChange={(e) => set("building_area_m2", e.target.value)} />
-          <span className="hint">Used only with “whole building”. Past invoices implied 1,327 m².</span></label>
+          <span className="hint">Used for leases split over the whole building. 1,120 m² (Duncan, 3 Dec 2026).</span></label>
       </div>
       <h3>VAT</h3>
       <div className="form-grid">

@@ -15,10 +15,11 @@ function RecordRow({ row, period, onSaved, onCancel }) {
   const [v, setV] = useState({ paid_on: today(), amount: row.due > 0 ? String(row.due) : "", reference: "", period });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false); // set after the server warns that the same payment is already recorded
   async function save() {
     setBusy(true); setErr("");
-    try { await api("/api/payments", "POST", { ...v, tenant_id: row.tenant_id }); onSaved(); }
-    catch (e) { setErr(e.message); } finally { setBusy(false); }
+    try { await api("/api/payments", "POST", { ...v, tenant_id: row.tenant_id, confirm }); onSaved(); }
+    catch (e) { setErr(e.message); setConfirm(/already recorded/.test(e.message)); } finally { setBusy(false); }
   }
   return (
     <tr className="inline-form-row">
@@ -29,7 +30,7 @@ function RecordRow({ row, period, onSaved, onCancel }) {
           <label>Bank reference<input value={v.reference} onChange={(e) => setV({ ...v, reference: e.target.value })} placeholder="e.g. FNB 30 Oct — MAREBOLE" /></label>
           <label>For month<input type="month" value={v.period} onChange={(e) => setV({ ...v, period: e.target.value })} /></label>
           <div className="row wrap" style={{ alignSelf: "end" }}>
-            <button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save payment"}</button>
+            <button onClick={save} disabled={busy}>{busy ? "Saving…" : confirm ? "Save as a second payment" : "Save payment"}</button>
             <button className="ghost" onClick={onCancel}>Cancel</button>
           </div>
         </div>

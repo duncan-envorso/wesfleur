@@ -56,13 +56,23 @@ function Signing() {
             </table>
           </div>
         ))}
-      {templates && <Templates templates={templates} />}
+      {templates && <Templates templates={templates} onChange={() => api("/api/lease-templates").then((j) => setTemplates(j.templates)).catch(() => {})} />}
     </>
   );
 }
 
-function Templates({ templates }) {
+function Templates({ templates, onChange }) {
   const router = useRouter();
+  const [rowErr, setRowErr] = useState("");
+  async function act(t, kind) {
+    setRowErr("");
+    if (kind === "delete" && !window.confirm(`Delete the template "${t.name}"? This can't be undone.`)) return;
+    try {
+      if (kind === "delete") await api(`/api/lease-templates/${t.id}`, "DELETE");
+      else await api(`/api/lease-templates/${t.id}`, "PATCH", { archived: !t.archived });
+      onChange();
+    } catch (e) { setRowErr(e.message); }
+  }
   const [file, setFile] = useState(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -90,11 +100,16 @@ function Templates({ templates }) {
             <li key={t.id}>
               <div className="signer-main"><Link href={`/signing/templates/${t.id}`}><b>{t.name}</b></Link>
                 <div className="meta">{t.page_count} pages · {t.data_boxes} details · {t.boxes - t.data_boxes} signing boxes{t.archived ? " · archived" : ""}</div></div>
-              <div className="signer-act"><Link className="btn ghost" href={`/signing/templates/${t.id}`}>Edit boxes</Link></div>
+              <div className="signer-act" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <Link className="btn ghost" href={`/signing/templates/${t.id}`}>Edit boxes</Link>
+                <button type="button" className="ghost" onClick={() => act(t, "archive")}>{t.archived ? "Restore" : "Archive"}</button>
+                <button type="button" className="ghost" onClick={() => act(t, "delete")}>Delete</button>
+              </div>
             </li>
           ))}
         </ul>
       )}
+      {rowErr && <p className="err">{rowErr}</p>}
       <form className="row" style={{ justifyContent: "flex-start", gap: 8, flexWrap: "wrap" }} onSubmit={upload}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Template name, e.g. Fluxmans retail lease" style={{ minWidth: 260 }} />
         <input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 import FieldEditor from "../../../pdf/editor";
 import { ROLES } from "@/lib/lease-fields";
@@ -9,6 +10,7 @@ const PEOPLE = ROLES.map((r) => ({ key: r.key, label: r.label, color: r.color })
 
 export default function TemplateEditor({ params }) {
   const { id } = use(params);
+  const router = useRouter();
   const [t, setT] = useState(null);
   const [fields, setFields] = useState([]);
   const [name, setName] = useState("");
@@ -38,6 +40,22 @@ export default function TemplateEditor({ params }) {
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
+  async function setArchived(archived) {
+    setBusy(true); setErr(""); setMsg("");
+    try {
+      await api(`/api/lease-templates/${id}`, "PATCH", { archived });
+      setT((x) => ({ ...x, archived })); setMsg(archived ? "Archived" : "Restored");
+    } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  }
+  async function remove() {
+    if (!window.confirm(`Delete the template "${t.name}"? This can't be undone.`)) return;
+    setBusy(true); setErr(""); setMsg("");
+    try {
+      await api(`/api/lease-templates/${id}`, "DELETE");
+      setDirty(false); router.push("/signing");
+    } catch (e) { setErr(e.message); setBusy(false); }
+  }
+
   if (err && !t) return <p className="err">{err}</p>;
   if (!t) return <p className="meta">Loading…</p>;
 
@@ -64,7 +82,8 @@ export default function TemplateEditor({ params }) {
       <FieldEditor url={`/api/lease-templates/${id}/file`} fields={fields} onChange={(f) => { setFields(f); setDirty(true); }} whoKey="role" people={PEOPLE} allowData />
       <div className="row" style={{ justifyContent: "flex-start", gap: 10, marginTop: 16 }}>
         <button disabled={busy || !dirty} onClick={() => save()}>Save template</button>
-        <button className="ghost" disabled={busy} onClick={() => save({ archived: !t.archived })}>{t.archived ? "Restore template" : "Archive template"}</button>
+        <button className="ghost" disabled={busy} onClick={() => setArchived(!t.archived)}>{t.archived ? "Restore template" : "Archive template"}</button>
+        <button className="ghost" disabled={busy} onClick={remove}>Delete template</button>
       </div>
     </>
   );

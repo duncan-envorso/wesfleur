@@ -21,7 +21,8 @@ export default function Tenants() {
   if (!data) return <p className="meta">Loading…</p>;
 
   const rows = data.tenants.filter((t) => showPast || t.active);
-  const vacant = data.units.filter((u) => !u.occupied);
+  const vacant = data.units.filter((u) => !u.occupied && !u.upcoming);
+  const upcoming = data.units.filter((u) => !u.occupied && u.upcoming);
   const tot = data.totals;
 
   return (
@@ -34,11 +35,12 @@ export default function Tenants() {
         </div>
       </div>
 
-      <RentIncome tenants={data.tenants} vacant={vacant} tot={tot} />
+      <RentIncome tenants={data.tenants} vacant={vacant} upcoming={upcoming} tot={tot} />
 
       <div className="summary">
         <div className="stat"><span className="meta">Units let</span><b>{tot.occupiedUnits} of {tot.units}</b>
-          <span className="meta">{vacant.length ? "Vacant or unconfirmed: " + vacant.map((u) => u.name).join(", ") : "Fully let"}</span></div>
+          <span className="meta">{vacant.length ? "Vacant or unconfirmed: " + vacant.map((u) => u.name).join(", ") : "Fully let"}</span>
+          {upcoming.map((u) => <span key={u.id} className="meta">{u.name}: let from {dateZA(u.upcoming.start_date)}</span>)}</div>
         <div className={"stat" + (attention.some((a) => a.level === "high") ? " alert" : "")}>
           <span className="meta">Needs attention</span><b>{attention.length}</b>
           <span className="meta">{attention.filter((a) => a.level === "high").length} urgent</span></div>
@@ -101,7 +103,7 @@ export default function Tenants() {
 }
 
 // The headline: total rent per month (excl. VAT, rent only), with each tenant's share.
-function RentIncome({ tenants, vacant, tot }) {
+function RentIncome({ tenants, vacant, upcoming = [], tot }) {
   const rows = tenants.filter((t) => t.active && t.lease?.current_rent > 0)
     .map((t) => ({ id: t.id, name: t.trading_name, unit: t.lease.unit_name, rent: t.lease.current_rent,
       due: t.lease.state?.missed?.length ? t.lease.state.expectedRent : null }))
@@ -131,6 +133,15 @@ function RentIncome({ tenants, vacant, tot }) {
             <span className="ri-bar" aria-hidden="true"><span style={{ width: `${Math.max(2, (r.rent / max) * 100)}%` }} /></span>
             <span className="ri-amt">{R(r.rent)}{r.due && <span className="ri-due">should be {R(r.due)}</span>}</span>
             <span className="ri-pct meta">{tot.monthly ? Math.round((r.rent / tot.monthly) * 1000) / 10 : 0}%</span>
+          </li>
+        ))}
+        {upcoming.map((u) => (
+          <li key={"n" + u.id} className="ri-vacant">
+            <Link href={`/tenants/${u.upcoming.tenant_id}`} className="ri-name"><b>{u.upcoming.tenant}</b>
+              <span className="meta">{u.name} · from {dateZA(u.upcoming.start_date)}{u.upcoming.signed ? "" : " · lease not signed yet"}</span></Link>
+            <span className="ri-bar" aria-hidden="true" />
+            <span className="ri-amt meta">{u.upcoming.rent ? `${R(u.upcoming.rent)} from ${dateZA(u.upcoming.start_date)}` : "R0"}</span>
+            <span className="ri-pct meta">—</span>
           </li>
         ))}
         {vacant.map((u) => (

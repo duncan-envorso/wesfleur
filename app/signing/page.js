@@ -7,6 +7,13 @@ import { SetupNotes, statusPill, when } from "./ui";
 import { dataKey, dataLabel } from "@/lib/lease-fields";
 
 
+// Tenants a lease can be sent to: current tenants, plus incoming ones whose lease starts later
+// (e.g. the gym from 1 Jan 2027), listed after the current ones.
+const signable = (j) => {
+  const incoming = (t) => !t.active && t.lease && t.lease.status !== "ended" && t.lease.start_date && t.lease.start_date > j.today;
+  return [...j.tenants.filter((t) => t.active), ...j.tenants.filter(incoming)];
+};
+
 export default function SigningPage() {
   return <Suspense fallback={<p className="meta">Loading…</p>}><Signing /></Suspense>;
 }
@@ -153,7 +160,7 @@ function FromTemplate({ tenantPreset, mail, templates, onCancel }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  useEffect(() => { api("/api/tenants").then((j) => setTenants(j.tenants.filter((t) => t.active))).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { api("/api/tenants").then((j) => setTenants(signable(j))).catch((e) => setErr(e.message)); }, []);
   useEffect(() => { if (templateId) api(`/api/lease-templates/${templateId}`).then((j) => setTpl(j.template)).catch((e) => setErr(e.message)); }, [templateId]);
   useEffect(() => {
     if (!templateId || !tenantId) { setPre(null); return; }
@@ -194,7 +201,7 @@ function FromTemplate({ tenantPreset, mail, templates, onCancel }) {
         <label>Tenant
           <select value={tenantId} onChange={(e) => { setTenantId(e.target.value); setLeaseId(""); }} required>
             <option value="">Choose…</option>
-            {tenants.map((t) => <option key={t.id} value={t.id}>{t.trading_name}{t.lease?.unit_name ? ` (${t.lease.unit_name})` : ""}</option>)}
+            {tenants.map((t) => <option key={t.id} value={t.id}>{t.trading_name}{t.lease?.unit_name ? ` (${t.lease.unit_name}${t.active ? "" : `, from ${t.lease.start_date}`})` : ""}</option>)}
           </select>
         </label>
         {pre?.leases?.length > 1 && (
@@ -259,7 +266,7 @@ function UploadRequest({ tenantPreset, mail, onCancel }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  useEffect(() => { api("/api/tenants").then((j) => setTenants(j.tenants.filter((t) => t.active))).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { api("/api/tenants").then((j) => setTenants(signable(j))).catch((e) => setErr(e.message)); }, []);
   const tenant = useMemo(() => tenants.find((t) => String(t.id) === String(tenantId)), [tenants, tenantId]);
 
   // Fill sensible defaults when the tenant changes.
@@ -304,7 +311,7 @@ function UploadRequest({ tenantPreset, mail, onCancel }) {
         <label>Tenant
           <select value={tenantId} onChange={(e) => setTenantId(e.target.value)} required>
             <option value="">Choose…</option>
-            {tenants.map((t) => <option key={t.id} value={t.id}>{t.trading_name}{t.lease?.unit_name ? ` (${t.lease.unit_name})` : ""}</option>)}
+            {tenants.map((t) => <option key={t.id} value={t.id}>{t.trading_name}{t.lease?.unit_name ? ` (${t.lease.unit_name}${t.active ? "" : `, from ${t.lease.start_date}`})` : ""}</option>)}
           </select>
         </label>
         <label>Final lease (PDF, up to 4 MB)

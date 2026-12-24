@@ -183,7 +183,7 @@ export default function Expenses() {
                     <td className="nowrap">{dateZA(r.spent_on)}</td>
                     <td><b>{r.supplier}</b>{r.reference && <div className="meta">{r.reference}</div>}</td>
                     <td>{CATEGORY[r.category]?.label || r.category}</td>
-                    <td>{r.description}{r.unit_code && <div className="meta">Shop {r.unit_code}</div>}</td>
+                    <td>{r.description}{r.unit_code && <div className="meta">{r.unit_code === "Apt" ? "Apartment" : `Shop ${r.unit_code}`}</div>}</td>
                     <td className="num">{R(r.amount)}</td>
                     <td className="num">{r.vat ? R(r.vat) : "—"}</td>
                     <td>{r.receipt_url ? <a href={r.receipt_url} target="_blank">View</a> : <span className="pill bad">None</span>}</td>

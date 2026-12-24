@@ -387,3 +387,5 @@ input.empty { border-color: #e9b48f; background: #fffaf6; }
 .costs-grid tr.sub2 td { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #6b7280); padding-top: 10px; }
 .costs-grid .neg { color: #b42318; font-weight: 600; }
 .costs-grid .over { color: #b54708; font-weight: 600; }
+
+.expense-form { width: min(860px, 100%); max-height: calc(100dvh - 28px); overflow-y: auto; margin: 0; }

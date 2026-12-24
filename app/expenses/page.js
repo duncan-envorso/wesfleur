@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CATEGORIES, CATEGORY } from "@/lib/expense-categories";
+import { compressImage } from "@/lib/image";
 import { R, dateZA } from "../tenants/ui";
 
 const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // local month, not UTC
@@ -9,6 +10,20 @@ const MON = ["January", "February", "March", "April", "May", "June", "July", "Au
 const label = (p) => `${MON[Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`;
 const BLANK = { spent_on: today(), period: "", supplier: "", category: "", description: "", amount: "", vat: "", method: "EFT", reference: "", unit_code: "", notes: "" };
 const DED = { yes: ["Deductible", "ok"], partly: ["Partly deductible", "warn"], no: ["Not deductible", "bad"] };
+
+const MAX_FILE = 4 * 1024 * 1024; // Vercel accepts up to ~4.5 MB per request
+// Shrinks phone photos so they fit; PDFs and photos the browser can't read go as they are.
+async function prepareReceipt(file) {
+  let out = file;
+  if (file.type.startsWith("image/") && file.size > 1024 * 1024) {
+    try {
+      const small = await compressImage(file, 2200);
+      if (small.size < file.size) out = new File([small], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch { /* keep the original */ }
+  }
+  if (out.size > MAX_FILE) throw new Error("That file is too large (4 MB max). Use a photo or a smaller PDF.");
+  return out;
+}
 
 async function send(url, form) {
   const r = await fetch(url, { method: "POST", body: form, cache: "no-store" });
@@ -31,14 +46,16 @@ function ExpenseForm({ period, initial, onSaved, onCancel }) {
     try {
       const fd = new FormData();
       for (const [k, x] of Object.entries(v)) if (x !== null && x !== undefined) fd.append(k, x);
-      if (file) fd.append("receipt", file);
+      if (file) fd.append("receipt", await prepareReceipt(file));
       await send(initial?.id ? `/api/expenses/${initial.id}` : "/api/expenses", fd);
       onSaved();
     } catch (e2) { setErr(e2.message); } finally { setBusy(false); }
   }
 
+  // Opens over the page, so it is visible however far down the list you clicked "edit".
   return (
-    <form className="card" onSubmit={save}>
+    <div className="modal" role="dialog" aria-modal="true" aria-label={initial?.id ? "Edit expense" : "Record an expense"}>
+    <form className="card expense-form" onSubmit={save}>
       <div className="row"><h2>{initial?.id ? "Edit expense" : "Record an expense"}</h2><button type="button" className="ghost small-btn" onClick={onCancel}>Close</button></div>
       <div className="form-grid">
         <label>Date paid<input type="date" value={v.spent_on} onChange={(e) => set("spent_on", e.target.value)} required /></label>
@@ -55,7 +72,7 @@ function ExpenseForm({ period, initial, onSaved, onCancel }) {
           <span className="hint">From the supplier&apos;s tax invoice; claimable only once VAT-registered</span></label>
         <label>Paid by
           <select value={v.method} onChange={(e) => set("method", e.target.value)}>
-            {["EFT", "Debit order", "Card", "Cash", "Other"].map((m) => <option key={m}>{m}</option>)}
+            {["EFT", "Debit order", "Card", "Cash", "Bank charge", "Other"].map((m) => <option key={m}>{m}</option>)}
           </select>
         </label>
         <label>Bank reference<input value={v.reference} onChange={(e) => set("reference", e.target.value)} placeholder="e.g. MUNCIPAL BILL 12 Oct" /></label>
@@ -76,6 +93,7 @@ function ExpenseForm({ period, initial, onSaved, onCancel }) {
       {err && <p className="err">{err}</p>}
       <div><button disabled={busy}>{busy ? "Saving…" : "Save expense"}</button></div>
     </form>
+    </div>
   );
 }
 
